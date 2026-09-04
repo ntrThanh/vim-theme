@@ -10,6 +10,8 @@ syntax on
 set background=dark
 if has('termguicolors')
   set termguicolors
+  highlight Normal guibg=#000000
+  highlight NonText guibg=#000000
 endif
 set cursorline
 set number
