@@ -34,7 +34,7 @@ mv ~/.config/nvim ~/.config/nvim.bak 2>/dev/null
 rm -rf ~/.local/share/nvim ~/.local/state/nvim ~/.cache/nvim 2>/dev/null
 
 # 2. Clone repository này về thư mục ~/.config/nvim
-git clone <URL_REPO_GITHUB_CUA_BAN> ~/.config/nvim
+git clone git@github.com:ntrThanh/vim-theme.git ~/.config/nvim
 
 # 3. Chạy script thiết lập (tạo symlink cho classic .vimrc)
 bash ~/.config/nvim/install.sh
@@ -56,7 +56,7 @@ Nếu bạn muốn lưu trữ cấu hình này vào tài khoản GitHub cá nhâ
 cd ~/.config/nvim
 
 # Thêm địa chỉ repo GitHub của bạn làm origin
-git remote add origin https://github.com/<TEN_USER_GITHUB_CUA_BAN>/<TEN_REPO>.git
+git remote add origin git@github.com:ntrThanh/vim-theme.git
 
 # Đẩy toàn bộ cấu hình lên nhánh main
 git push -u origin main
