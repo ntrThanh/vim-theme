@@ -120,8 +120,8 @@ autocmd("BufEnter", {
   end,
 })
 
--- Tự động cập nhật cây thư mục theo thời gian thực bằng fs_stat polling + autocmd
--- (không dùng inotify nên không bị lỗi ENOSPC trên Linux, vẫn tự thấy folder/file tạo từ terminal)
+-- Auto-refresh file tree via lightweight fs_stat polling + autocmds
+-- (avoids Linux inotify ENOSPC limits while still picking up changes from terminals)
 do
   local uv = vim.uv or vim.loop
   local last_root = nil
@@ -239,6 +239,30 @@ do
     end,
   })
 end
+
+-- Automatically open images/PDF/Office/video/audio with the system default app (e.g. from Telescope or :e)
+autocmd("BufReadCmd", {
+  pattern = {
+    "*.png", "*.PNG", "*.jpg", "*.JPG", "*.jpeg", "*.JPEG", "*.gif", "*.GIF",
+    "*.bmp", "*.BMP", "*.webp", "*.WEBP", "*.ico", "*.tif", "*.tiff", "*.heic", "*.HEIC", "*.avif",
+    "*.pdf", "*.PDF", "*.doc", "*.docx", "*.DOCX", "*.xls", "*.xlsx", "*.XLSX", "*.ppt", "*.pptx", "*.PPTX",
+    "*.odt", "*.ods", "*.odp", "*.epub",
+    "*.mp4", "*.MP4", "*.mkv", "*.avi", "*.mov", "*.MOV", "*.webm", "*.wmv", "*.flv", "*.m4v",
+    "*.mp3", "*.MP3", "*.wav", "*.WAV", "*.flac", "*.ogg", "*.m4a", "*.aac",
+  },
+  callback = function(args)
+    local path = vim.api.nvim_buf_get_name(args.buf)
+    if path == "" or vim.fn.filereadable(path) == 0 then
+      return
+    end
+    require("custom.utils").open_external(path)
+    vim.schedule(function()
+      if vim.api.nvim_buf_is_valid(args.buf) then
+        pcall(vim.api.nvim_buf_delete, args.buf, { force = true })
+      end
+    end)
+  end,
+})
 
 -- Lệnh quản lý session thủ công (không làm rối menu Space)
 vim.api.nvim_create_user_command("SessionSave", function()

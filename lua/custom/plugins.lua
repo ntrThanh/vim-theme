@@ -9,6 +9,7 @@ local plugins = {
       conf.view.side = "left"
       conf.view.width = 32
       conf.view.preserve_window_proportions = true
+      conf.on_attach = require("custom.utils").nvim_tree_on_attach
 
       -- Tắt fs_event watcher để tránh lỗi tràn giới hạn inotify (ENOSPC) trên Linux
       conf.filesystem_watchers = {
