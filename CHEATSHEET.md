@@ -1,8 +1,30 @@
-# 📖 CẨM NANG TRA CỨU PHÍM TẮT VIM / NEOVIM (CHEATSHEET TOÀN TẬP)
+# 📖 CẨM NANG PHÍM TẮT NEOVIM (PHONG CÁCH VS CODE GỌN NHẸ)
 
 > **Quy ước:**
-> - Phím **`<leader>`** trong cấu hình của bạn là phím **Cách** (<kbd>Space</kbd>).
-> - Để thực hiện các lệnh gõ phím, hãy chắc chắn bạn đang ở **Normal Mode** (nhấn <kbd>Esc</kbd> trước khi bấm).
+> - Phím **`<leader>`** là phím **Cách** (<kbd>Space</kbd>). Quên phím nào chỉ cần bấm <kbd>Space</kbd> rồi chờ 0.4 giây, bảng gợi ý (**WhichKey**) sẽ tự hiện ra!
+> - Khi mở dự án bằng `nvim` hoặc `nvim .` tại thư mục gốc, **cây thư mục bên trái sẽ tự động mở sẵn**.
+
+---
+
+## ⭐ 0. Top 10 phím tắt NHỚ NGAY TRONG 1 PHÚT (Giống VS Code)
+
+| Việc cần làm | Phím dễ nhớ nhất | Phím thay thế | Mẹo nhớ |
+| :--- | :--- | :--- | :--- |
+| **Xem bảng phím tắt đầy đủ** | <kbd>Space</kbd>+<kbd>?</kbd> | <kbd>F1</kbd> | Mở bảng tra cứu nhanh giữa màn hình |
+| **Bật / Tắt cây thư mục (trái)** | <kbd>Space</kbd>+<kbd>e</kbd> | <kbd>Ctrl</kbd>+<kbd>b</kbd> / <kbd>F2</kbd> | **E** = Explorer, `Ctrl+B` giống VS Code |
+| **Bật / Ẩn Terminal (dưới)** | <kbd>Space</kbd>+<kbd>t</kbd> | <kbd>Ctrl</kbd>+<kbd>\\</kbd> / <kbd>Alt</kbd>+<kbd>j</kbd> / <kbd>F4</kbd> | **T** = Terminal (`Ctrl+\` dùng mọi chế độ) |
+| **Tìm file nhanh** | <kbd>Space</kbd>+<kbd>f</kbd> | <kbd>Ctrl</kbd>+<kbd>p</kbd> | **F** = Find files |
+| **Tìm chữ trong dự án** | <kbd>Space</kbd>+<kbd>g</kbd> | — | **G** = Grep text |
+| **File mở gần đây** | <kbd>Space</kbd>+<kbd>o</kbd> | — | **O** = Old / Recent files |
+| **Lưu file** | <kbd>Space</kbd>+<kbd>s</kbd> | <kbd>Ctrl</kbd>+<kbd>s</kbd> | **S** = Save (`Ctrl+S` dùng cả khi đang gõ) |
+| **Hoàn tác (Undo)** | <kbd>Ctrl</kbd>+<kbd>z</kbd> | <kbd>u</kbd> | Giống VS Code |
+| **Comment dòng / vùng chọn** | <kbd>Space</kbd>+<kbd>/</kbd> | <kbd>Ctrl</kbd>+<kbd>/</kbd> | Y hệt VS Code |
+| **Chuyển tab (trên cùng)** | <kbd>Tab</kbd> / <kbd>Shift</kbd>+<kbd>Tab</kbd> | — | Qua tab kế / lùi tab trước |
+| **Đóng tab hiện tại** | <kbd>Space</kbd>+<kbd>x</kbd> | — | **X** = nút đóng tab |
+| **Nhảy thẳng vào Tree / Editor / Terminal** | <kbd>Space</kbd>+<kbd>1</kbd>/<kbd>2</kbd>/<kbd>3</kbd> | <kbd>Alt</kbd>+<kbd>1</kbd>/<kbd>2</kbd>/<kbd>3</kbd> hoặc <kbd>Ctrl</kbd>+<kbd>←↓↑→</kbd> | **1** = Tree, **2** = Editor, **3** = Terminal |
+| **Chia màn hình dọc / ngang** | <kbd>Space</kbd>+<kbd>v</kbd> / <kbd>Space</kbd>+<kbd>h</kbd> | — | **V** = Vertical, **H** = Horizontal |
+| **Đẩy dòng lên / xuống** | <kbd>Alt</kbd>+<kbd>↑</kbd> / <kbd>Alt</kbd>+<kbd>↓</kbd> | — | Y hệt VS Code |
+| **Đóng khung / Thoát hết** | <kbd>Space</kbd>+<kbd>q</kbd> / <kbd>Space</kbd>+<kbd>Q</kbd> | `:qa` | `q` nhỏ = đóng 1 khung, `Q` hoa = thoát hết |
 
 ---
 
@@ -110,30 +132,46 @@ Công thức: **[Hành động: `c` (thay thế), `d` (xóa), `y` (copy)]** + **
 
 ---
 
-## 7. Phím tắt cấu hình riêng của bạn (Tokyo Night + NvChad)
+## 7. Phím tắt cấu hình riêng của bạn (Pure Black VS Code + AI Agents)
 
-### 🌳 Cây thư mục (NvimTree)
-* <kbd>Space</kbd> + <kbd>e</kbd> hoặc <kbd>F2</kbd> : **Bật / Tắt cây thư mục bên trái**
-* <kbd>a</kbd> : Tạo file mới (thêm `/` để tạo folder mới)
-* <kbd>r</kbd> : Đổi tên file (Rename)
-* <kbd>d</kbd> : Xóa file (Delete)
-* <kbd>Enter</kbd> : Mở file
+### 🌳 Cây thư mục bên trái (NvimTree)
+* <kbd>Space</kbd> + <kbd>e</kbd> hoặc <kbd>Ctrl</kbd> + <kbd>b</kbd> hoặc <kbd>F2</kbd> : **Bật / Tắt cây thư mục bên trái**
+* Khi con trỏ đang nằm trong cây thư mục:
+  * <kbd>Enter</kbd> (hoặc click chuột) : Mở file / Mở rộng thư mục
+  * <kbd>Ctrl</kbd> + <kbd>v</kbd> / <kbd>Ctrl</kbd> + <kbd>x</kbd> : Mở file ở khung chia dọc / ngang
+  * <kbd>a</kbd> : Tạo file mới (**A**dd — thêm dấu `/` ở cuối để tạo thư mục mới)
+  * <kbd>r</kbd> : Đổi tên (**R**ename)
+  * <kbd>d</kbd> : Xóa file/thư mục (**D**elete)
+  * <kbd>c</kbd> / <kbd>x</kbd> / <kbd>p</kbd> : **C**opy / Cắt (**X**) / Dán (**P**aste)
+  * <kbd>R</kbd> : Làm mới (Refresh) cây thư mục
 
-### 💻 Terminal tích hợp
-* <kbd>Space</kbd> + <kbd>t</kbd> + <kbd>t</kbd> hoặc <kbd>F4</kbd> : **Bật / Tắt Terminal nổi (Floating popup)**
-* <kbd>Space</kbd> + <kbd>h</kbd> : Mở terminal chia ngang phía dưới
-* <kbd>Space</kbd> + <kbd>v</kbd> : Mở terminal chia dọc bên phải
-* Gõ `exit` : Đóng hoàn toàn terminal
+### 💻 Terminal tích hợp phía dưới (Bottom Terminal)
+* <kbd>Space</kbd> + <kbd>t</kbd> hoặc <kbd>Ctrl</kbd> + <kbd>\\</kbd> hoặc <kbd>Alt</kbd> + <kbd>j</kbd> hoặc <kbd>F4</kbd> : **Bật / Ẩn Terminal bên dưới** (`Ctrl+\`, `Alt+j`, `F4` dùng được ở mọi chế độ)
+* Khi đang gõ trong Terminal:
+  * <kbd>Alt</kbd> + <kbd>2</kbd> hoặc <kbd>Ctrl</kbd> + <kbd>↑</kbd> : Nhảy lên khung code mà **không tắt** Terminal
+  * <kbd>Esc</kbd> <kbd>Esc</kbd> (bấm 2 lần) : Thoát chế độ gõ để cuộn lên xem log / copy chữ
+  * Gõ `exit` : Đóng hẳn phiên Terminal hiện tại
+
+### 🤖 Thanh bên AI Agents bên phải (Claude / Codex / Agy / OpenCode)
+* <kbd>Alt</kbd> + <kbd>a</kbd> hoặc <kbd>Space</kbd> + <kbd>a</kbd> + <kbd>a</kbd> : **Bật / Ẩn thanh Agent bên phải** (giữ nguyên session đang chạy nền)
+* <kbd>Alt</kbd> + <kbd>4</kbd> : Nhảy thẳng vào thanh Agent *(trọn bộ: `Alt+1` Tree · `Alt+2` Editor · `Alt+3` Terminal · `Alt+4` Agent)*
+* <kbd>Alt</kbd> + <kbd>[</kbd> / <kbd>Alt</kbd> + <kbd>]</kbd> : Chuyển nhanh sang Agent trước / tiếp theo (hoặc click trực tiếp trên thanh tiêu đề Agent)
+* <kbd>Space</kbd> + <kbd>a</kbd> + <kbd>c</kbd> / <kbd>x</kbd> / <kbd>g</kbd> / <kbd>o</kbd> : Mở & tự động **resume** session cũ của **Claude / Codex / Agy / OpenCode**
+* <kbd>Space</kbd> + <kbd>a</kbd> + <kbd>n</kbd> : Bắt đầu cuộc trò chuyện mới tinh (`[+New]`)
 
 ### 🔍 Tìm kiếm siêu tốc (Telescope)
-* <kbd>Space</kbd> + <kbd>f</kbd> + <kbd>f</kbd> : Tìm file theo tên
-* <kbd>Space</kbd> + <kbd>f</kbd> + <kbd>w</kbd> : Tìm kiếm chữ trong cả dự án (**Live Grep**)
-* <kbd>Space</kbd> + <kbd>f</kbd> + <kbd>o</kbd> : Xem các file mở gần đây
-* <kbd>Space</kbd> + <kbd>f</kbd> + <kbd>b</kbd> : Tìm trong danh sách các tab đang mở
+* <kbd>Space</kbd> + <kbd>f</kbd> hoặc <kbd>Ctrl</kbd> + <kbd>p</kbd> : Tìm & mở file theo tên (**F**ind files)
+* <kbd>Space</kbd> + <kbd>g</kbd> : Tìm kiếm chữ trong cả dự án (**G**rep — cần cài `ripgrep`)
+* <kbd>Space</kbd> + <kbd>w</kbd> + <kbd>o</kbd> : Xem các file mở gần đây (**O**ld files)
 
-### 📑 Quản lý Tab & Giao diện
-* <kbd>Tab</kbd> / <kbd>Shift</kbd> + <kbd>Tab</kbd> : Chuyển sang tab file bên phải / bên trái
+### 💾 Tiến độ dự án (Tự động lưu & khôi phục theo từng thư mục)
+* Khi mở `nvim` hoặc `nvim .` trong thư mục dự án, Neovim **tự động mở lại toàn bộ các tab, chia khung và dòng con trỏ cũ** của dự án đó, và **tự động lưu lại khi bạn thoát**.
+* Lệnh thủ công khi cần: `:SessionSave`, `:SessionRestore`, `:SessionDelete`.
+
+### 📑 Quản lý Tab, Chia màn hình & Hướng dẫn
+* <kbd>Tab</kbd> / <kbd>Shift</kbd> + <kbd>Tab</kbd> : Chuyển sang tab file tiếp theo / trước đó
 * <kbd>Space</kbd> + <kbd>x</kbd> : Đóng tab hiện tại
-* <kbd>Space</kbd> + <kbd>/</kbd> : Bật / tắt comment dòng code
-* <kbd>Space</kbd> + <kbd>t</kbd> + <kbd>h</kbd> : **Đổi theme trực tiếp** (Live Preview)
-* <kbd>Space</kbd> + <kbd>c</kbd> + <kbd>h</kbd> : Mở bảng tra cứu phím tắt tích hợp trong Neovim
+* <kbd>Space</kbd> + <kbd>v</kbd> / <kbd>Space</kbd> + <kbd>h</kbd> : Chia màn hình dọc (**V**ertical) / ngang (**H**orizontal)
+* <kbd>Space</kbd> + <kbd>w</kbd> + <kbd>=</kbd> : Cân bằng kích thước các khung chia đôi đều nhau
+* <kbd>Space</kbd> + <kbd>/</kbd> hoặc <kbd>Ctrl</kbd> + <kbd>/</kbd> : Bật / tắt comment dòng code
+* <kbd>Space</kbd> + <kbd>?</kbd> hoặc <kbd>F1</kbd> : Mở bảng hướng dẫn sử dụng nhanh giữa màn hình
