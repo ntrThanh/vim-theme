@@ -120,15 +120,125 @@ autocmd("BufEnter", {
   end,
 })
 
--- Tự làm mới cây thư mục khi lưu file hoặc quay lại Neovim (thay cho inotify watcher)
-autocmd({ "BufWritePost", "FocusGained" }, {
-  callback = function()
+-- Tự động cập nhật cây thư mục theo thời gian thực bằng fs_stat polling + autocmd
+-- (không dùng inotify nên không bị lỗi ENOSPC trên Linux, vẫn tự thấy folder/file tạo từ terminal)
+do
+  local uv = vim.uv or vim.loop
+  local last_root = nil
+  local last_git_dir = nil
+  local last_mtimes = {}
+
+  local function stat_stamp(path)
+    local st = uv.fs_stat(path)
+    if not st then
+      return "missing"
+    end
+    local m = st.mtime or {}
+    local c = st.ctime or {}
+    return string.format("%d:%d:%d:%d", m.sec or 0, m.nsec or 0, c.sec or 0, c.nsec or 0)
+  end
+
+  local function collect_open_dirs(node, out)
+    if type(node) ~= "table" or not node.absolute_path then
+      return
+    end
+    out[node.absolute_path] = true
+    if node.open and type(node.nodes) == "table" then
+      for _, child in ipairs(node.nodes) do
+        if child.open and type(child.nodes) == "table" then
+          collect_open_dirs(child, out)
+        end
+      end
+    end
+  end
+
+  local function sync_tree(force)
+    if vim.v.exiting ~= vim.NIL then
+      return
+    end
+
+    local mode = vim.fn.mode(1):sub(1, 1)
+    if mode == "c" or mode == "r" then
+      return
+    end
+
     local ok, api = pcall(require, "nvim-tree.api")
-    if ok and api.tree.is_visible() then
+    if not ok or not api.tree.is_visible() then
+      return
+    end
+
+    local ok_nodes, root = pcall(api.tree.get_nodes)
+    if not ok_nodes or type(root) ~= "table" or not root.absolute_path then
+      return
+    end
+
+    if root.absolute_path ~= last_root then
+      last_root = root.absolute_path
+      last_mtimes = {}
+      local found = vim.fs.find(".git", { path = last_root, upward = true })[1]
+      last_git_dir = (found and vim.fn.isdirectory(found) == 1) and found or nil
+    end
+
+    local watched = {}
+    collect_open_dirs(root, watched)
+    if last_git_dir then
+      watched[last_git_dir .. "/index"] = true
+      watched[last_git_dir .. "/HEAD"] = true
+    end
+
+    local changed = false
+    for path in pairs(watched) do
+      local stamp = stat_stamp(path)
+      if last_mtimes[path] ~= nil and last_mtimes[path] ~= stamp then
+        changed = true
+      end
+      last_mtimes[path] = stamp
+    end
+
+    for path in pairs(last_mtimes) do
+      if not watched[path] then
+        last_mtimes[path] = nil
+      end
+    end
+
+    if force or changed then
       pcall(api.tree.reload)
     end
-  end,
-})
+  end
+
+  autocmd({ "BufWritePost", "FocusGained", "TermLeave", "TermClose", "DirChanged" }, {
+    callback = function()
+      sync_tree(true)
+    end,
+  })
+
+  autocmd("UIEnter", {
+    once = true,
+    callback = function()
+      local tree_poll_timer = uv.new_timer()
+      if not tree_poll_timer then
+        return
+      end
+
+      tree_poll_timer:start(
+        1000,
+        1000,
+        vim.schedule_wrap(function()
+          sync_tree(false)
+        end)
+      )
+
+      autocmd("VimLeavePre", {
+        callback = function()
+          if not tree_poll_timer:is_closing() then
+            tree_poll_timer:stop()
+            tree_poll_timer:close()
+          end
+        end,
+      })
+    end,
+  })
+end
 
 -- Lệnh quản lý session thủ công (không làm rối menu Space)
 vim.api.nvim_create_user_command("SessionSave", function()

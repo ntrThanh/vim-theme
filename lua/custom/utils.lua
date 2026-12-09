@@ -68,6 +68,75 @@ function M.focus_terminal()
   M.toggle_bottom_term()
 end
 
+--- Lưu file sang đường dẫn bất kỳ (mặc định mở sẵn tại thư mục dự án, hỗ trợ Tab gợi ý & tự tạo thư mục cha)
+function M.save_as()
+  if vim.bo.buftype ~= "" then
+    vim.notify("Không thể lưu cửa sổ này (bấm Alt+2 để chuyển về khung soạn thảo)", vim.log.levels.WARN)
+    return
+  end
+
+  local current = vim.api.nvim_buf_get_name(0)
+  local default_path = current ~= "" and current or (vim.fn.getcwd() .. "/")
+
+  vim.ui.input({
+    prompt = "Save file as (Tab để gợi ý, Esc để hủy): ",
+    default = default_path,
+    completion = "file",
+  }, function(input)
+    if not input or vim.trim(input) == "" then
+      return
+    end
+
+    local target = vim.fn.expand(vim.trim(input))
+    if vim.fn.isdirectory(target) == 1 then
+      vim.notify("Đường dẫn là thư mục, hãy nhập kèm tên file (ví dụ: " .. target .. "/Hello.java)", vim.log.levels.WARN)
+      return
+    end
+
+    local parent = vim.fn.fnamemodify(target, ":h")
+    if parent ~= "" and vim.fn.isdirectory(parent) == 0 then
+      vim.fn.mkdir(parent, "p")
+    end
+
+    local ok, err = pcall(vim.cmd.saveas, { args = { target }, bang = true })
+    if not ok then
+      vim.notify("Lưu file thất bại: " .. tostring(err), vim.log.levels.ERROR)
+      return
+    end
+
+    vim.cmd "filetype detect"
+    local ok_tree, api = pcall(require, "nvim-tree.api")
+    if ok_tree and api.tree.is_visible() then
+      pcall(api.tree.reload)
+    end
+    vim.notify("Đã lưu: " .. target, vim.log.levels.INFO)
+  end)
+end
+
+--- Lưu thông minh giống VS Code: đã có tên thì lưu ngay, file mới (No Name) thì hỏi đường dẫn lưu
+function M.smart_save()
+  if vim.bo.buftype ~= "" then
+    vim.notify("Không thể lưu cửa sổ này (bấm Alt+2 để chuyển về khung soạn thảo)", vim.log.levels.WARN)
+    return
+  end
+
+  local current = vim.api.nvim_buf_get_name(0)
+  if current == "" then
+    if vim.fn.mode():sub(1, 1) == "i" then
+      vim.cmd "stopinsert"
+    end
+    vim.schedule(function()
+      M.save_as()
+    end)
+    return
+  end
+
+  local ok, err = pcall(vim.cmd.write)
+  if not ok then
+    vim.notify("Lưu file thất bại: " .. tostring(err), vim.log.levels.ERROR)
+  end
+end
+
 local help_win = nil
 
 --- Bật / Tắt bảng tra cứu nhanh phím tắt tiếng Việt dạng cửa sổ nổi (F1 hoặc Space + ?)
@@ -91,7 +160,8 @@ function M.toggle_help_popup()
     "  Space + e  | Ctrl + b | F2       Toggle file tree (left)",
     "  Space + t  | Ctrl + \\ | F4       Toggle bottom terminal (all modes)",
     "  Space + a  | Alt + a             AI Agents sidebar on right (Claude/Codex/Agy/OpenCode)",
-    "  Space + s  | Ctrl + s            Save file (works while typing too)",
+    "  Space + s  | Ctrl + s            Save file (asks path if No Name)",
+    "  Space + S                        Save As (project folder or any path)",
     "  Space + f  | Ctrl + p            Find files in project",
     "  Space + g                        Find text in project (grep)",
     "  Space + v  / Space + h           Split vertical / Split horizontal",
@@ -120,9 +190,30 @@ function M.toggle_help_popup()
     "  5. INSIDE FILE TREE, TERMINAL & AGENTS",
     "  ------------------------------------------------------------------------",
     "  Tree: Enter (open) | a (new file, add / for folder) | r (rename) | d (del)",
+    "  Tree: R (refresh tree) | H (toggle dotfiles)",
     "  Term: Ctrl+\\ or F4 (hide) | Alt+2 (to editor) | Esc Esc (scroll/copy)",
     "  Agent: Click top bar or Space+a (c:Claude x:Codex g:Agy o:OpenCode n:New)",
     "  Auto-session: project tabs, cursor & agent chats auto-resume on reopen",
+    "",
+    "  6. COMMON COMMANDS (Press Esc -> type :command -> Enter)",
+    "  ------------------------------------------------------------------------",
+    "  :w                               Save current file",
+    "  :w path/file.ext                 Save / Save As (e.g. :w Hello.java)",
+    "  :wa                              Save all open files",
+    "  :wq  |  :x                       Save and quit current window",
+    "  :q   |  :q!                      Quit window | Force quit (no save)",
+    "  :qa  |  :qa!                     Quit all    | Force quit all (no save)",
+    "  :e path/file.ext                 Open existing or create new file",
+    "  :enew                            New empty file (No Name)",
+    "  :cd /path/to/folder              Change project root directory",
+    "  :pwd                             Show current project directory",
+    "  :%s/old/new/g   (or /gc)         Replace all in file (c = confirm)",
+    "  :noh                             Clear search highlight",
+    "  :<number>       (e.g. :42)       Jump to specific line number",
+    "  :!cmd           (e.g. :!ls)      Run a quick shell command",
+    "  :SessionSave / :SessionRestore   Save or restore project session",
+    "  :SessionDelete                   Delete saved session for this project",
+    "  :Lazy  |  :Mason  | :checkhealth Plugins | LSP tools | Health check",
   }
 
   local buf = vim.api.nvim_create_buf(false, true)
@@ -131,7 +222,7 @@ function M.toggle_help_popup()
   vim.bo[buf].bufhidden = "wipe"
   vim.bo[buf].filetype = "markdown"
 
-  local width = math.min(78, vim.o.columns - 4)
+  local width = math.min(82, vim.o.columns - 4)
   local height = math.min(#lines, vim.o.lines - 4)
   local row = math.floor((vim.o.lines - height) / 2)
   local col = math.floor((vim.o.columns - width) / 2)
@@ -144,7 +235,7 @@ function M.toggle_help_popup()
     col = col,
     style = "minimal",
     border = "rounded",
-    title = " NEOVIM USAGE GUIDE (q / Esc / F1 to close) ",
+    title = " NEOVIM USAGE GUIDE (j/k scroll | q / Esc / F1 close) ",
     title_pos = "center",
   })
 

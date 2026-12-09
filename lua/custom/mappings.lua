@@ -44,7 +44,18 @@ M.disabled = {
 M.general = {
   n = {
     -- Core everyday shortcuts shown directly when pressing Space
-    ["<leader>s"] = { "<cmd> w <CR>", "Save file" },
+    ["<leader>s"] = {
+      function()
+        require("custom.utils").smart_save()
+      end,
+      "Save file",
+    },
+    ["<leader>S"] = {
+      function()
+        require("custom.utils").save_as()
+      end,
+      "Save file as (choose path)",
+    },
     ["<leader>u"] = { "u", "Undo" },
     ["<leader>r"] = { "<C-r>", "Redo" },
     ["<leader>y"] = { "<cmd> %y+ <CR>", "Copy whole file" },
@@ -141,7 +152,12 @@ M.general = {
       end,
       "Usage guide",
     },
-    ["<C-s>"] = { "<cmd> w <CR>", "Save file" },
+    ["<C-s>"] = {
+      function()
+        require("custom.utils").smart_save()
+      end,
+      "Save file",
+    },
     ["<C-z>"] = { "u", "Undo" },
     ["<C-p>"] = { "<cmd> Telescope find_files <CR>", "Find files" },
     ["<C-_>"] = {
@@ -214,7 +230,12 @@ M.general = {
       end,
       "Usage guide",
     },
-    ["<C-s>"] = { "<cmd> w <CR>", "Save file" },
+    ["<C-s>"] = {
+      function()
+        require("custom.utils").smart_save()
+      end,
+      "Save file",
+    },
     ["<C-z>"] = { "<C-o>u", "Undo" },
     ["<A-Up>"] = { "<Esc><cmd> m .-2 <CR>==gi", "Move line up" },
     ["<A-Down>"] = { "<Esc><cmd> m .+1 <CR>==gi", "Move line down" },
